@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EchoPress | Modern Blog Platform</title>
+    <!-- Tailwind CSS for modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+            background-color: #f9fafb;
+        }
+
+        .blog-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .blog-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        .line-clamp-3 {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        .hidden-section {
+            display: none;
+        }
+
+        .nav-link-active {
+            color: #4f46e5 !important;
+            border-bottom: 2px solid #4f46e5;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-2 cursor-pointer" onclick="showHome()">
+                    <div class="bg-indigo-600 p-2 rounded-lg text-white">
+                        <i data-lucide="zap" class="w-6 h-6"></i>
+                    </div>
+                    <span class="text-xl font-bold text-gray-900 tracking-tight">EchoPress</span>
+                </div>
+
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#" id="nav-home" onclick="showHome()" class="text-gray-600 hover:text-indigo-600 font-medium py-1 nav-link-active">Home</a>
+                    <a href="#" id="nav-trending" onclick="showTrending()" class="text-gray-600 hover:text-indigo-600 font-medium py-1">Trending</a>
+                    <a href="#" class="text-gray-600 hover:text-indigo-600 font-medium py-1">About</a>
+                    <button onclick="toggleModal(true)" class="bg-indigo-600 text-white px-5 py-2 rounded-full font-medium hover:bg-indigo-700 transition shadow-sm flex items-center gap-2">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i> Write Post
+                    </button>
+                </div>
+
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" class="p-2 text-gray-600">
+                        <i data-lucide="menu"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Section -->
+    <header id="main-header" class="bg-white border-b border-gray-100 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 id="header-title" class="text-4xl md:text-5xl font-extrabold text-gray-900 mb-4">Stay Curious.</h1>
+            <p id="header-subtitle" class="text-lg text-gray-600 max-w-2xl mx-auto mb-8">Discover stories, thinking, and expertise from writers on any topic.</p>
+            
+            <!-- Search & Filters -->
+            <div id="filter-controls" class="max-w-xl mx-auto flex flex-col sm:flex-row gap-3">
+                <div class="relative flex-grow">
+                    <i data-lucide="search" class="absolute left-3 top-3 text-gray-400 w-5 h-5"></i>
+                    <input type="text" id="searchInput" placeholder="Search for stories..." 
+                           class="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition">
+                </div>
+                <select id="categoryFilter" class="px-4 py-3 rounded-xl border border-gray-200 bg-white text-gray-600 outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="All">All Categories</option>
+                    <option value="Technology">Technology</option>
+                    <option value="Lifestyle">Lifestyle</option>
+                    <option value="Design">Design</option>
+                    <option value="Business">Business</option>
+                </select>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        
+        <!-- Blog Grid -->
+        <div id="blog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Posts will be injected here by JS -->
+        </div>
+
+        <!-- Single Post View (Hidden by default) -->
+        <div id="post-view" class="hidden-section max-w-3xl mx-auto bg-white p-6 md:p-12 rounded-3xl shadow-sm">
+            <button onclick="showHome()" class="flex items-center gap-2 text-indigo-600 font-medium mb-8 hover:underline">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to feed
+            </button>
+            <div id="post-content">
+                <!-- Detailed content injected here -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-300 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="zap" class="w-6 h-6 text-indigo-400"></i>
+                    <span class="text-xl font-bold text-white uppercase tracking-wider">EchoPress</span>
+                </div>
+                <p class="text-sm">© 2024 EchoPress Blog Template. Designed for everyone.</p>
+                <div class="flex gap-6">
+                    <a href="#" class="hover:text-white"><i data-lucide="twitter"></i></a>
+                    <a href="#" class="hover:text-white"><i data-lucide="github"></i></a>
+                    <a href="#" class="hover:text-white"><i data-lucide="linkedin"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Create Post Modal -->
+    <div id="createModal" class="fixed inset-0 z-[60] hidden flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b flex justify-between items-center">
+                <h3 class="text-lg font-bold">Create New Post</h3>
+                <button onclick="toggleModal(false)" class="text-gray-400 hover:text-gray-600"><i data-lucide="x"></i></button>
+            </div>
+            <form id="postForm" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Title</label>
+                    <input type="text" id="postTitle" required placeholder="Enter post title" class="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Category</label>
+                    <select id="postCategory" class="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option>Technology</option>
+                        <option>Lifestyle</option>
+                        <option>Design</option>
+                        <option>Business</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Content</label>
+                    <textarea id="postText" rows="5" required placeholder="Write your story here..." class="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-indigo-600 text-white py-3 rounded-lg font-bold hover:bg-indigo-700 transition">Publish Post</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notification" class="fixed bottom-4 right-4 translate-y-20 transition-all duration-300 opacity-0 z-[100] bg-gray-900 text-white px-6 py-3 rounded-xl shadow-lg">
+        Post published successfully!
+    </div>
+
+    <script>
+        // Initial Mock Data with View Counts for Trending logic
+        let posts = [
+            {
+                id: 1,
+                title: "The Future of AI in Modern Web Design",
+                category: "Technology",
+                author: "Alex Rivers",
+                date: "Oct 12, 2023",
+                views: 1250,
+                excerpt: "Explore how generative artificial intelligence is changing the way we think about user interfaces and user experiences in the coming decade.",
+                content: "Artificial Intelligence is no longer just a buzzword. It's becoming a fundamental layer in the modern web stack. From automated layout generation to real-time personalization, AI allows designers to create experiences that were previously impossible. In this deep dive, we look at current tools and the ethical implications of AI-driven creativity.",
+                image: "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&q=80&w=800"
+            },
+            {
+                id: 2,
+                title: "Minimalist Living: A Guide to Less",
+                category: "Lifestyle",
+                author: "Sarah Chen",
+                date: "Oct 15, 2023",
+                views: 3400,
+                excerpt: "Decluttering your digital and physical space can lead to a more peaceful and productive mental state. Here are five steps to start.",
+                content: "Minimalism isn't about having nothing; it's about making room for what truly matters. We live in an age of constant notification and clutter. By reducing our commitments and our belongings, we find space for creativity and rest. This guide walks you through the 'Daily Five' method of decluttering.",
+                image: "https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&fit=crop&q=80&w=800"
+            },
+            {
+                id: 3,
+                title: "Designing for Accessibility First",
+                category: "Design",
+                author: "Jordan Smith",
+                date: "Oct 18, 2023",
+                views: 890,
+                excerpt: "Why inclusive design is not an afterthought, but the core foundation of building successful digital products today.",
+                content: "Accessibility isn't a feature; it's a right. When we build for the web, we must ensure that everyone, regardless of ability, can access information. This means thinking about contrast, screen readers, and keyboard navigation from day one. Inclusive design often leads to better experiences for all users, not just those with permanent disabilities.",
+                image: "https://images.unsplash.com/photo-1586717791821-3f44a563eb4c?auto=format&fit=crop&q=80&w=800"
+            },
+            {
+                id: 4,
+                title: "Startup Culture in 2024",
+                category: "Business",
+                author: "Mike Ross",
+                date: "Nov 02, 2023",
+                views: 2100,
+                excerpt: "The landscape of venture capital and lean methodology has shifted. Here is what new founders need to know.",
+                content: "Startups today face a different reality than they did five years ago. Capital is more expensive, and the focus has shifted from growth-at-all-costs to sustainable profitability. We talk to three founders who successfully navigated their Series A in this new climate.",
+                image: "https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&q=80&w=800"
+            }
+        ];
+
+        // Global Elements
+        const blogGrid = document.getElementById('blog-grid');
+        const postView = document.getElementById('post-view');
+        const mainHeader = document.getElementById('main-header');
+        const headerTitle = document.getElementById('header-title');
+        const headerSubtitle = document.getElementById('header-subtitle');
+        const searchInput = document.getElementById('searchInput');
+        const categoryFilter = document.getElementById('categoryFilter');
+        const createModal = document.getElementById('createModal');
+        const postForm = document.getElementById('postForm');
+        const navHome = document.getElementById('nav-home');
+        const navTrending = document.getElementById('nav-trending');
+
+        // Functions
+        function renderPosts(filteredPosts = posts, isTrending = false) {
+            blogGrid.innerHTML = '';
+            
+            if (filteredPosts.length === 0) {
+                blogGrid.innerHTML = `
+                    <div class="col-span-full py-20 text-center">
+                        <i data-lucide="frown" class="w-12 h-12 mx-auto text-gray-400 mb-4"></i>
+                        <p class="text-gray-500 text-lg">No posts found matching your criteria.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            filteredPosts.forEach((post, index) => {
+                const card = document.createElement('div');
+                card.className = 'blog-card bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 cursor-pointer relative';
+                card.onclick = () => openPost(post.id);
+                
+                // Add trending rank if in trending view
+                const trendBadge = isTrending ? 
+                    `<div class="absolute top-4 left-4 z-10 bg-indigo-600 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold shadow-lg">#${index + 1}</div>` : '';
+
+                card.innerHTML = `
+                    ${trendBadge}
+                    <img src="${post.image}" alt="${post.title}" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="inline-block px-3 py-1 bg-indigo-50 text-indigo-600 text-xs font-bold rounded-full">${post.category}</span>
+                            <span class="text-xs text-gray-400 flex items-center gap-1">
+                                <i data-lucide="eye" class="w-3 h-3"></i> ${post.views.toLocaleString()}
+                            </span>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 mb-2">${post.title}</h3>
+                        <p class="text-gray-600 text-sm line-clamp-3 mb-4">${post.excerpt}</p>
+                        <div class="flex items-center gap-3 pt-4 border-t border-gray-50">
+                            <div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-xs font-bold uppercase">
+                                ${post.author.charAt(0)}
+                            </div>
+                            <div>
+                                <p class="text-xs font-bold text-gray-800">${post.author}</p>
+                                <p class="text-[10px] text-gray-400">${post.date}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                blogGrid.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        function openPost(id) {
+            const post = posts.find(p => p.id === id);
+            if (!post) return;
+
+            // Increment view on open (simulating tracking)
+            post.views++;
+
+            const postContent = document.getElementById('post-content');
+            postContent.innerHTML = `
+                <img src="${post.image}" class="w-full h-80 object-cover rounded-2xl mb-8 shadow-lg">
+                <div class="flex items-center gap-4 mb-4">
+                    <span class="px-3 py-1 bg-indigo-100 text-indigo-700 text-xs font-bold rounded-full">${post.category}</span>
+                    <span class="text-gray-400 text-sm">${post.date}</span>
+                    <span class="text-gray-400 text-sm ml-auto flex items-center gap-1"><i data-lucide="eye" class="w-4 h-4"></i> ${post.views} views</span>
+                </div>
+                <h1 class="text-4xl font-extrabold text-gray-900 mb-6 leading-tight">${post.title}</h1>
+                <div class="flex items-center gap-3 mb-8 pb-8 border-b">
+                    <div class="w-10 h-10 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold">
+                         ${post.author.charAt(0)}
+                    </div>
+                    <div>
+                        <p class="font-bold text-gray-900">${post.author}</p>
+                        <p class="text-xs text-gray-500">Contributing Writer</p>
+                    </div>
+                </div>
+                <div class="prose prose-indigo max-w-none text-gray-700 text-lg leading-relaxed">
+                    ${post.content.split('\n').map(p => `<p class="mb-4">${p}</p>`).join('')}
+                </div>
+            `;
+
+            blogGrid.classList.add('hidden-section');
+            mainHeader.classList.add('hidden-section');
+            postView.classList.remove('hidden-section');
+            window.scrollTo(0, 0);
+            lucide.createIcons();
+        }
+
+        function showHome() {
+            headerTitle.innerText = "Stay Curious.";
+            headerSubtitle.innerText = "Discover stories, thinking, and expertise from writers on any topic.";
+            document.getElementById('filter-controls').classList.remove('hidden');
+            
+            navHome.classList.add('nav-link-active');
+            navTrending.classList.remove('nav-link-active');
+
+            blogGrid.classList.remove('hidden-section');
+            mainHeader.classList.remove('hidden-section');
+            postView.classList.add('hidden-section');
+            renderPosts();
+            window.scrollTo(0, 0);
+        }
+
+        function showTrending() {
+            // Logic: Sort posts by views descending
+            const trendingPosts = [...posts].sort((a, b) => b.views - a.views);
+            
+            headerTitle.innerText = "Trending Now";
+            headerSubtitle.innerText = "The most read and discussed stories on EchoPress right now.";
+            document.getElementById('filter-controls').classList.add('hidden');
+
+            navHome.classList.remove('nav-link-active');
+            navTrending.classList.add('nav-link-active');
+
+            blogGrid.classList.remove('hidden-section');
+            mainHeader.classList.remove('hidden-section');
+            postView.classList.add('hidden-section');
+            
+            renderPosts(trendingPosts, true);
+            window.scrollTo(0, 0);
+        }
+
+        function filterPosts() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const category = categoryFilter.value;
+
+            const filtered = posts.filter(post => {
+                const matchesSearch = post.title.toLowerCase().includes(searchTerm) || 
+                                     post.excerpt.toLowerCase().includes(searchTerm);
+                const matchesCategory = category === 'All' || post.category === category;
+                return matchesSearch && matchesCategory;
+            });
+
+            renderPosts(filtered);
+        }
+
+        function toggleModal(show) {
+            createModal.classList.toggle('hidden', !show);
+        }
+
+        function showNotification() {
+            const el = document.getElementById('notification');
+            el.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                el.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Event Listeners
+        searchInput.addEventListener('input', filterPosts);
+        categoryFilter.addEventListener('change', filterPosts);
+
+        postForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const newPost = {
+                id: Date.now(),
+                title: document.getElementById('postTitle').value,
+                category: document.getElementById('postCategory').value,
+                author: "Guest User",
+                views: 0, // New posts start with 0 views
+                date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+                excerpt: document.getElementById('postText').value.substring(0, 100) + "...",
+                content: document.getElementById('postText').value,
+                image: "https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&q=80&w=800"
+            };
+
+            posts.unshift(newPost);
+            showHome(); // Refresh home view with new post
+            postForm.reset();
+            toggleModal(false);
+            showNotification();
+        });
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            renderPosts();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
